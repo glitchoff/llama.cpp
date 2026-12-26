@@ -1,0 +1,40 @@
+﻿name: Build llama.cpp Dory2 (Windows CUDA)
+
+on:
+  push:
+    paths:
+      - ".github/workflows/build-windows-cuda-dory2.yml"
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install CUDA Toolkit 12.4
+        uses: Jimver/cuda-toolkit@v0.2.35
+        with:
+          cuda-version: "12.4.0"
+
+      - name: Show CUDA / MSVC versions
+        shell: pwsh
+        run: |
+          nvcc --version
+          cmake --version
+
+      - name: Configure (CUDA, Release, sm_86 for RTX 3050)
+        shell: pwsh
+        run: cmake -B build -S . -DGGML_CUDA=ON -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CUDA_ARCHITECTURES=86"
+
+      - name: Build llama-server + llama-cli
+        shell: pwsh
+        run: cmake --build build --config Release --target llama-server llama-cli -j
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: llama-dory2-windows-cuda-sm86
+          path: build/bin/Release
+          if-no-files-found: error
