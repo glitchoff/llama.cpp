@@ -26,7 +26,7 @@ jobs:
 
       - name: Configure (CUDA, Release, sm_86 for RTX 3050)
         shell: pwsh
-        run: cmake -B build -S . -DGGML_CUDA=ON -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CUDA_ARCHITECTURES=86"
+        run: cmake -B build -S . -DGGML_CUDA=ON -DGGML_NATIVE=OFF -DCMAKE_BUILD_TYPE=Release "-DCMAKE_CUDA_ARCHITECTURES=86"
 
       - name: Build llama-server + llama-cli
         shell: pwsh
